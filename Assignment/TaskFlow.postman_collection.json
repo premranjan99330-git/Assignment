@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "TaskFlow API",
+    "description": "Complete API collection for TaskFlow — JWT Auth + CRUD tasks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@1234\",\n  \"password2\": \"Test@1234\",\n  \"bio\": \"Test user\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "pm.collectionVariables.set('accessToken', res.data.access);",
+                "pm.collectionVariables.set('refreshToken', res.data.refresh);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@taskflow.dev\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout/",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}"}
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile/",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/change-password/",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"old_password\": \"Admin@123\",\n  \"new_password\": \"NewPass@123\"\n}"}
+          }
+        },
+        {
+          "name": "[Admin] List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/users/",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List Tasks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/?status=todo&priority=high&search=",
+              "query": [
+                {"key": "status", "value": "todo"},
+                {"key": "priority", "value": "high"},
+                {"key": "search", "value": ""}
+              ]
+            },
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement caching layer\",\n  \"description\": \"Add Redis caching to the stats endpoint\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"is_public\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Task",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/1/",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        },
+        {
+          "name": "Update Task (Patch)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/1/",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}"}
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tasks/1/",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        },
+        {
+          "name": "Task Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/stats/",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        },
+        {
+          "name": "Bulk Update Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/bulk-update/",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"task_ids\": [1, 2, 3],\n  \"status\": \"done\"\n}"}
+          }
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/categories/",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}]
+          }
+        }
+      ]
+    }
+  ]
+}
